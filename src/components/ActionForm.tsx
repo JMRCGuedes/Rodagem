@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useTransition, type FormEvent, type ReactNode } from "react";
 import type { EstadoAcao } from "@/lib/form";
 
 type Props = {
@@ -10,15 +10,22 @@ type Props = {
   className?: string;
   confirmar?: string;
   variante?: "primario" | "secundario" | "perigo";
+  /** Limpa os campos depois de guardar com sucesso (para registar vários seguidos). */
+  limparAoGuardar?: boolean;
 };
 
 /**
  * Formulário ligado a uma server action. Mostra o erro devolvido pela ação
  * e mantém os valores escritos (não limpa o formulário quando há erro).
  */
-export function ActionForm({ action, children, submitLabel, className, confirmar, variante = "primario" }: Props) {
+export function ActionForm({ action, children, submitLabel, className, confirmar, variante = "primario", limparAoGuardar }: Props) {
   const [estado, formAction] = useActionState(action, undefined);
   const [pendente, startTransition] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (limparAoGuardar && estado?.ok) form.current?.reset();
+  }, [estado, limparAoGuardar]);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,7 +35,7 @@ export function ActionForm({ action, children, submitLabel, className, confirmar
   }
 
   return (
-    <form onSubmit={onSubmit} className={className ?? "form"}>
+    <form ref={form} onSubmit={onSubmit} className={className ?? "form"}>
       {estado?.erro && (
         <p className="alerta alerta-erro" role="alert">
           {estado.erro}

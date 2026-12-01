@@ -28,6 +28,8 @@ export type ServicoLinha = {
   reboque: string | null;
   motorista_id: string | null;
   motorista: string | null;
+  visto_motorista_em: string | null;
+  fatura_id: string | null;
 };
 
 const SELECT = `
@@ -37,7 +39,7 @@ const SELECT = `
          s.cliente_id, c.nome AS cliente,
          s.trator_id, t.matricula AS trator,
          s.reboque_id, r.matricula AS reboque,
-         s.motorista_id, m.nome AS motorista
+         s.motorista_id, m.nome AS motorista, s.visto_motorista_em, s.fatura_id
     FROM servicos s
     LEFT JOIN clientes c ON c.id = s.cliente_id
     LEFT JOIN veiculos t ON t.id = s.trator_id

@@ -7,7 +7,7 @@ Gestão de frota, motoristas e serviços para pequenas e médias transportadoras
 - **Painel do dia**: serviços em curso e planeados, veículos na oficina, prazos a vencer.
 - **Frota**: tratores, rígidos e reboques, com documentos e validades (inspeção, seguro, IUC, licença, tacógrafo…).
 - **Motoristas**: dados, carta, CAM, cartão de condutor e outros documentos com validade.
-- **Serviços**: do pedido à faturação (`Pedido → Planeado → Em curso → Entregue → Faturado`), com atribuição de camião, reboque e motorista. Avisa quando há documentos expirados ou sobreposição com outro serviço.
+- **Serviços**: do pedido à faturação (`Pedido → Planeado → Em curso → Entregue → Faturado`, este último ao registar a fatura), com atribuição de camião, reboque e motorista. Avisa quando há documentos expirados ou sobreposição com outro serviço.
 - **Tacógrafo**: registo das descargas do cartão (28 dias) e da unidade do veículo (90 dias), com prazos.
 - **Alertas**: todos os prazos num só sítio, e resumo diário por email aos gerentes.
 - **Área do motorista** (telemóvel): os seus serviços, marcar carga e entrega, comunicar incidentes.
@@ -15,6 +15,13 @@ Gestão de frota, motoristas e serviços para pequenas e médias transportadoras
 - **Quadro de planeamento**: semana por camião, arrastar e largar, sugestão do melhor camião para cada pedido (livre, perto, documentos em dia, carroçaria certa), espaços livres com o sítio onde o camião fica e aviso de cargas de retorno.
 - **Assistente de cargas**: colar uma oferta (Wtransnet, email, WhatsApp), a IA preenche os campos (opcional), pontuação 0–100 explicável, camião sugerido, proposta pronta para WhatsApp/email, funil Nova → Contactada → Proposta → Aceite, e ao aceitar cria o serviço já planeado.
 - **App do motorista**: ordem de serviço com moradas, Navegar e Ligar, "Carreguei", "Vou atrasar", "Problema" e registo da entrega com foto da guia CMR.
+- **Área do motorista**: Hoje, Semana (segunda a domingo, com "Visto" para serviços novos ou alterados; o escritório vê a hora), Abastecer (foto do talão, lida pela IA se estiver ligada; preço/litro e consumo) e Documentos (validades próprias e do camião).
+- **Financeiro** (gerente e administrativo):
+  - **Custos**: combustível, portagens, manutenção… por camião, com recibo; os abastecimentos dos motoristas chegam "por conferir". Custos fixos mensais (leasing, salários, seguros).
+  - **Rentabilidade**: receitas, custos, margem e €/km de cada camião no mês, km em vazio e o que explica o resultado.
+  - **Evolução**: 12 meses de receitas, custos e margem, custos por categoria e peso de cada cliente.
+  - **Contas a receber**: registo das faturas emitidas (os serviços passam a "Faturado"), pagamentos totais ou parciais, prazo por cliente (90 dias por omissão), antiguidade da dívida, quanto tempo cada cliente demora a pagar, lembrete pronto para WhatsApp/email e alertas de faturas vencidas.
+  - Exportação CSV (abre no Excel) de custos, faturas, serviços por faturar e evolução.
 
 Fora do âmbito: GPS, descarga dos ficheiros do tacógrafo e faturação certificada. O Rodagem guarda as datas e avisa; esses sistemas continuam a ser os da empresa.
 
@@ -86,5 +93,6 @@ A base de dados já está num plano pago (sem expiração).
 ## Próximos passos
 
 - Anexos (fotos de guias, PDFs) em armazenamento S3 na UE.
-- Manutenção e custos (Fase 2).
+- Importar extratos de cartão frota e portagens (CSV) para não registar custos à mão.
+- Notificações push e modo offline na app do motorista.
 - Row Level Security no Postgres como segunda barreira entre empresas.

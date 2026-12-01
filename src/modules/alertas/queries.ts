@@ -2,12 +2,13 @@ import "server-only";
 import { query } from "@/lib/db";
 import { diasAte } from "@/lib/formato";
 import { estadoDescargas } from "@/modules/tacografo/queries";
+import { resumoAlertasFaturas } from "@/modules/financeiro/faturas";
 
 export type Gravidade = "expirado" | "urgente" | "proximo";
 
 export type Alerta = {
   chave: string;
-  categoria: "documento" | "tacografo";
+  categoria: "documento" | "tacografo" | "fatura";
   sujeito: string; // matrícula, nome do motorista ou "Empresa"
   titulo: string;
   dataLimite: string;
@@ -28,8 +29,12 @@ export function gravidade(dias: number): Gravidade {
  * Alertas calculados no momento a partir das validades e das descargas do tacógrafo.
  * Não há tabela de alertas: a fonte de verdade são as próprias datas.
  */
-export async function listarAlertas(empresaId: string, horizonte = HORIZONTE_DIAS): Promise<Alerta[]> {
-  const [docs, descargas] = await Promise.all([
+export async function listarAlertas(
+  empresaId: string,
+  horizonte = HORIZONTE_DIAS,
+  opcoes: { incluirFaturas?: boolean } = {}
+): Promise<Alerta[]> {
+  const [docs, descargas, faturas] = await Promise.all([
     query<{
       id: string;
       tipo: string;
@@ -51,6 +56,7 @@ export async function listarAlertas(empresaId: string, horizonte = HORIZONTE_DIA
       [empresaId, horizonte]
     ),
     estadoDescargas(empresaId),
+    opcoes.incluirFaturas ? resumoAlertasFaturas(empresaId) : Promise.resolve([]),
   ]);
 
   const alertas: Alerta[] = [
@@ -79,11 +85,27 @@ export async function listarAlertas(empresaId: string, horizonte = HORIZONTE_DIA
         gravidade: t.ultima ? gravidade(t.dias) : ("expirado" as Gravidade),
         link: "/tacografo",
       })),
+    // #14 — faturas vencidas ou a vencer nos próximos 7 dias (só para quem vê o financeiro).
+    ...faturas.map((f) => ({
+      chave: `fat-${f.id}`,
+      categoria: "fatura" as const,
+      sujeito: f.cliente ?? "Cliente",
+      titulo: `Fatura ${f.numero} · ${f.divida.toLocaleString("pt-PT", { style: "currency", currency: "EUR" })}`,
+      dataLimite: f.data_vencimento,
+      dias: f.dias,
+      gravidade: f.dias < -30 ? ("expirado" as Gravidade) : f.dias < 0 ? ("urgente" as Gravidade) : ("proximo" as Gravidade),
+      link: "/financeiro/receber",
+    })),
   ];
   return alertas.sort((a, b) => a.dias - b.dias);
 }
 
-export function textoDias(a: Pick<Alerta, "dias">) {
+export function textoDias(a: Pick<Alerta, "dias"> & { categoria?: Alerta["categoria"] }) {
+  if (a.categoria === "fatura") {
+    if (a.dias < 0) return `vencida há ${Math.abs(a.dias)} ${Math.abs(a.dias) === 1 ? "dia" : "dias"}`;
+    if (a.dias === 0) return "vence hoje";
+    return `vence em ${a.dias} ${a.dias === 1 ? "dia" : "dias"}`;
+  }
   if (a.dias < 0) return `expirou há ${Math.abs(a.dias)} ${Math.abs(a.dias) === 1 ? "dia" : "dias"}`;
   if (a.dias === 0) return "expira hoje";
   if (a.dias === 1) return "expira amanhã";

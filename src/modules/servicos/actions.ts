@@ -179,7 +179,9 @@ export async function atribuirServico(id: string, _prev: EstadoAcao, fd: FormDat
 
   await transaction(async (c) => {
     await c.query(
-      "UPDATE servicos SET trator_id=$3, reboque_id=$4, motorista_id=$5 WHERE empresa_id=$1 AND id=$2",
+      `UPDATE servicos SET trator_id=$3, reboque_id=$4, motorista_id=$5,
+              visto_motorista_em = CASE WHEN motorista_id IS DISTINCT FROM $5::uuid THEN NULL ELSE visto_motorista_em END
+        WHERE empresa_id=$1 AND id=$2`,
       [u.empresaId, id, d.trator_id ?? null, d.reboque_id ?? null, d.motorista_id ?? null]
     );
     const partes = [trator?.matricula, reboque?.matricula].filter(Boolean).join(" + ");
@@ -204,7 +206,12 @@ export async function mudarEstado(id: string, novo: EstadoServico, _prev: Estado
     return { erro: "Atribui um veículo e um motorista antes de planear o serviço." };
   }
   await transaction(async (c) => {
-    await c.query("UPDATE servicos SET estado=$3 WHERE empresa_id=$1 AND id=$2", [u.empresaId, id, novo]);
+    await c.query(
+      `UPDATE servicos SET estado=$3,
+              data_entrega = CASE WHEN $3 = 'entregue' THEN COALESCE(data_entrega, now()) ELSE data_entrega END
+        WHERE empresa_id=$1 AND id=$2`,
+      [u.empresaId, id, novo]
+    );
     await registarEvento(c, u.empresaId, id, "estado", `${ESTADOS_SERVICO[s.estado]} → ${ESTADOS_SERVICO[novo]}.`, u.id);
   });
   revalidatePath(`/servicos/${id}`);

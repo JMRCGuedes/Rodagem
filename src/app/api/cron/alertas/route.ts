@@ -42,7 +42,12 @@ export async function POST(req: Request) {
   const resultado: { empresa: string; alertas: number; enviado: boolean; motivo?: string }[] = [];
 
   for (const e of empresas) {
-    const alertas = (await listarAlertas(e.empresa_id, 30)).filter((a) => a.gravidade !== "proximo" || a.dias === 30 || a.dias === 15);
+    // Faturas: avisa 7 dias antes, no dia, e depois uma vez por semana enquanto estiver vencida.
+    const alertas = (await listarAlertas(e.empresa_id, 30, { incluirFaturas: true })).filter((a) =>
+      a.categoria === "fatura"
+        ? a.dias === 7 || a.dias === 0 || (a.dias < 0 && a.dias % 7 === 0)
+        : a.gravidade !== "proximo" || a.dias === 30 || a.dias === 15
+    );
     if (!alertas.length) {
       resultado.push({ empresa: e.empresa, alertas: 0, enviado: false, motivo: "sem alertas" });
       continue;

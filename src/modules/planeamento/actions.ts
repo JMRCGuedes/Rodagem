@@ -67,7 +67,9 @@ export async function atribuirNoQuadro(servicoId: string, veiculoId: string, dia
   const novoEstado = motoristaId ? "planeado" : s.estado;
   await transaction(async (c) => {
     await c.query(
-      `UPDATE servicos SET trator_id=$3, motorista_id=$4, data_carga=$5, data_entrega=$6, estado=$7
+      `UPDATE servicos SET trator_id=$3, motorista_id=$4, data_carga=$5, data_entrega=$6, estado=$7,
+              visto_motorista_em = CASE WHEN motorista_id IS DISTINCT FROM $4::uuid OR data_carga IS DISTINCT FROM $5::timestamptz
+                                        THEN NULL ELSE visto_motorista_em END
         WHERE empresa_id=$1 AND id=$2`,
       [u.empresaId, servicoId, veiculoId, motoristaId, carga, entrega, novoEstado]
     );

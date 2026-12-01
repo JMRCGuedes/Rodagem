@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { requireEscritorio } from "@/lib/auth";
+import { podeVerFinanceiro } from "@/lib/perfis";
+import { contarPorConferir } from "@/modules/financeiro/custos";
+import { resumoAlertasFaturas } from "@/modules/financeiro/faturas";
+import { eur } from "@/modules/financeiro/comum";
 import { query } from "@/lib/db";
 import { dataHoraPt } from "@/lib/formato";
 import { listarAlertas } from "@/modules/alertas/queries";
@@ -43,6 +47,11 @@ export default async function Painel() {
     ),
   ]);
   const expirados = alertas.filter((a) => a.gravidade === "expirado").length;
+  // #14 — faturas vencidas e talões por conferir, só para quem vê o financeiro.
+  const fin = podeVerFinanceiro(u);
+  const [faturas, porConferir] = fin ? await Promise.all([resumoAlertasFaturas(u.empresaId), contarPorConferir(u.empresaId)]) : ([[], 0] as [Awaited<ReturnType<typeof resumoAlertasFaturas>>, number]);
+  const vencidas = faturas.filter((f) => f.dias < 0);
+  const aVencer = faturas.filter((f) => f.dias >= 0);
 
   const kpis = [
     { href: "/servicos?estado=em_curso", rotulo: "Em curso", valor: contagem.em_curso ?? 0, sub: "camiões na estrada", cor: "#e8a317" },
@@ -75,6 +84,27 @@ export default async function Painel() {
           </Link>
         ))}
       </div>
+
+      {fin && (vencidas.length > 0 || aVencer.length > 0 || porConferir > 0) && (
+        <section className="cartao fin-aviso" style={{ flexDirection: "row", flexWrap: "wrap", gap: "8px 24px", alignItems: "center", marginBottom: 16 }}>
+          {vencidas.length > 0 && (
+            <Link href="/financeiro/receber" style={{ color: "inherit" }}>
+              <strong>{vencidas.length} {vencidas.length === 1 ? "fatura vencida" : "faturas vencidas"}</strong> ·{" "}
+              {eur(vencidas.reduce((t, f) => t + f.divida, 0))} por receber
+            </Link>
+          )}
+          {aVencer.length > 0 && (
+            <Link href="/financeiro/receber" style={{ color: "inherit" }}>
+              {aVencer.length} a vencer nos próximos 7 dias
+            </Link>
+          )}
+          {porConferir > 0 && (
+            <Link href="/financeiro/custos?conferir=1" style={{ color: "inherit" }}>
+              {porConferir} {porConferir === 1 ? "abastecimento" : "abastecimentos"} por conferir
+            </Link>
+          )}
+        </section>
+      )}
 
       <div className="grelha-2">
         <section className="cartao">

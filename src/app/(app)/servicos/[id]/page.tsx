@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireEscritorio } from "@/lib/auth";
+import { podeVerFinanceiro } from "@/lib/perfis";
 import { query } from "@/lib/db";
-import { dataHoraPt, euros, numeroPt } from "@/lib/formato";
+import { dataHoraPt, dataPt, euros, numeroPt } from "@/lib/formato";
 import { eventosServico, obterServico } from "@/modules/servicos/queries";
 import { ACAO_TRANSICAO, referencia, TRANSICOES } from "@/modules/servicos/estados";
 import { adicionarNota, apagarServico, atribuirServico, atualizarServico, mudarEstado } from "@/modules/servicos/actions";
@@ -39,6 +40,20 @@ export default async function ServicoDetalhe({ params }: { params: Promise<{ id:
     query<{ id: string; nome: string }>("SELECT id, nome FROM clientes WHERE empresa_id=$1 ORDER BY nome", [u.empresaId]),
     query<{ id: string }>("SELECT id FROM anexos WHERE empresa_id=$1 AND servico_id=$2 ORDER BY criado_em", [u.empresaId, id]),
   ]);
+  // #13 — situação de faturação e pagamento (só para quem vê o financeiro).
+  const fatura =
+    s.fatura_id && podeVerFinanceiro(u)
+      ? (
+          await query<{ numero: string; data_emissao: string; data_vencimento: string; valor: string; recebido: string; dias: number }>(
+            `SELECT f.numero, f.data_emissao, f.data_vencimento, f.valor,
+                    COALESCE((SELECT sum(valor) FROM recebimentos WHERE fatura_id=f.id), 0) AS recebido,
+                    (f.data_vencimento - (now() AT TIME ZONE 'Europe/Lisbon')::date)::int AS dias
+               FROM faturas f WHERE f.empresa_id=$1 AND f.id=$2`,
+            [u.empresaId, s.fatura_id]
+          )
+        )[0]
+      : undefined;
+  const pago = fatura ? Number(fatura.recebido) >= Number(fatura.valor) : false;
   const motores = veiculos.filter((v) => v.tipo !== "reboque");
   const reboques = veiculos.filter((v) => v.tipo === "reboque");
   const fechado = s.estado === "faturado" || s.estado === "cancelado";
@@ -86,6 +101,35 @@ export default async function ServicoDetalhe({ params }: { params: Promise<{ id:
             </dd>
             <dt>Preço</dt>
             <dd>{euros(s.preco)}</dd>
+            {podeVerFinanceiro(u) && (s.estado === "entregue" || s.estado === "faturado") && (
+              <>
+                <dt>Faturação</dt>
+                <dd>
+                  {fatura ? (
+                    <>
+                      Fatura <strong>{fatura.numero}</strong> de {dataPt(fatura.data_emissao)} ·{" "}
+                      {pago ? (
+                        <span className="tag tag-ok">paga</span>
+                      ) : fatura.dias < 0 ? (
+                        <span className="tag tag-erro">vencida há {-fatura.dias} dias</span>
+                      ) : (
+                        <span className="tag tag-neutro">vence {dataPt(fatura.data_vencimento)}</span>
+                      )}{" "}
+                      <Link href="/financeiro/receber" className="small">
+                        Contas a receber
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <span className="tag tag-aviso">por faturar</span>{" "}
+                      <Link href="/financeiro/receber" className="small">
+                        Registar fatura
+                      </Link>
+                    </>
+                  )}
+                </dd>
+              </>
+            )}
             {(s.morada_carga || s.contacto_carga) && (
               <>
                 <dt>Local de carga</dt>
@@ -127,7 +171,14 @@ export default async function ServicoDetalhe({ params }: { params: Promise<{ id:
             <dt>Reboque</dt>
             <dd>{s.reboque_id ? <Link href={`/frota/${s.reboque_id}`} className="mono">{s.reboque}</Link> : "—"}</dd>
             <dt>Motorista</dt>
-            <dd>{s.motorista_id ? <Link href={`/motoristas/${s.motorista_id}`}>{s.motorista}</Link> : <span className="muted">por atribuir</span>}</dd>
+            <dd>
+              {s.motorista_id ? <Link href={`/motoristas/${s.motorista_id}`}>{s.motorista}</Link> : <span className="muted">por atribuir</span>}
+              {s.motorista_id && (s.estado === "planeado" || s.estado === "em_curso") && (
+                <div className="small muted">
+                  {s.visto_motorista_em ? `viu às ${dataHoraPt(s.visto_motorista_em)}` : "ainda não confirmou que viu"}
+                </div>
+              )}
+            </dd>
           </dl>
           {!fechado && (
             <details open={!s.trator_id || !s.motorista_id}>

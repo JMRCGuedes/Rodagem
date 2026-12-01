@@ -9,6 +9,7 @@ import {
   eEscritorio,
   eGerente,
   paginaInicial,
+  podeVerFinanceiro,
   podeVerFrota,
   temPerfil,
   type Perfil,
@@ -114,6 +115,12 @@ export async function requireEscritorio(): Promise<Utilizador> {
 export async function requireFrota(): Promise<Utilizador> {
   const u = await requireUtilizador();
   if (!podeVerFrota(u)) redirect(paginaInicial(u));
+  return u;
+}
+
+export async function requireFinanceiro(): Promise<Utilizador> {
+  const u = await requireUtilizador();
+  if (!podeVerFinanceiro(u)) redirect(paginaInicial(u));
   return u;
 }
 

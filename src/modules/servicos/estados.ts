@@ -13,7 +13,7 @@ export const TRANSICOES: Record<EstadoServico, EstadoServico[]> = {
   pedido: ["planeado", "cancelado"],
   planeado: ["em_curso", "pedido", "cancelado"],
   em_curso: ["entregue"],
-  entregue: ["faturado", "em_curso"],
+  entregue: ["em_curso"], // "faturado" só ao registar a fatura (Financeiro)
   faturado: [],
   cancelado: ["pedido"],
 };

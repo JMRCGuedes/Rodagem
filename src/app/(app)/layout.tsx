@@ -1,5 +1,6 @@
 import { requireUtilizador } from "@/lib/auth";
-import { eEscritorio, eGerente, PERFIL_LABEL, podeVerFrota, temPerfil } from "@/lib/perfis";
+import { eEscritorio, eGerente, PERFIL_LABEL, podeVerFinanceiro, podeVerFrota, temPerfil } from "@/lib/perfis";
+import { query } from "@/lib/db";
 import { listarAlertas } from "@/modules/alertas/queries";
 import { sair } from "@/modules/contas/actions";
 import { Navegacao, type ItemInferior, type SecaoNav } from "@/components/Sidebar";
@@ -17,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const inferior: ItemInferior[] = [];
 
   if (eEscritorio(u)) {
-    const alertas = await listarAlertas(u.empresaId);
+    const alertas = await listarAlertas(u.empresaId, undefined, { incluirFaturas: podeVerFinanceiro(u) });
     const criticos = alertas.filter((a) => a.gravidade !== "proximo").length;
     secoes.push(
       {
@@ -35,6 +36,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           { href: "/clientes", label: "Clientes" },
         ],
       },
+      ...(podeVerFinanceiro(u)
+        ? [
+            {
+              titulo: "Financeiro",
+              itens: [
+                { href: "/financeiro/custos", label: "Custos" },
+                { href: "/financeiro/rentabilidade", label: "Rentabilidade" },
+                { href: "/financeiro/evolucao", label: "Evolução" },
+                { href: "/financeiro/receber", label: "Contas a receber" },
+              ],
+            },
+          ]
+        : []),
       {
         titulo: "Recursos",
         itens: [
@@ -61,7 +75,31 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     secoes.push({ itens: [{ href: "/frota", label: "Frota" }] });
   }
   if (temPerfil(u, "motorista") && u.motoristaId) {
-    secoes.push({ titulo: eEscritorio(u) ? "Motorista" : undefined, itens: [{ href: "/motorista", label: "Hoje" }] });
+    // Serviços novos ou alterados que o motorista ainda não confirmou ter visto (#15).
+    const porVer = (
+      await query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM servicos
+          WHERE empresa_id=$1 AND motorista_id=$2 AND estado IN ('planeado','em_curso') AND visto_motorista_em IS NULL`,
+        [u.empresaId, u.motoristaId]
+      )
+    )[0]?.n;
+    secoes.push({
+      titulo: eEscritorio(u) ? "Motorista" : undefined,
+      itens: [
+        { href: "/motorista", label: "Hoje" },
+        { href: "/motorista/semana", label: "Semana", contador: porVer || undefined },
+        { href: "/motorista/abastecer", label: "Abastecer" },
+        { href: "/motorista/documentos", label: "Documentos" },
+      ],
+    });
+    if (!eEscritorio(u)) {
+      inferior.push(
+        { href: "/motorista", label: "Hoje", icone: "hoje" },
+        { href: "/motorista/semana", label: "Semana", icone: "semana", contador: porVer || undefined },
+        { href: "/motorista/abastecer", label: "Abastecer", icone: "abastecer" },
+        { href: "/motorista/documentos", label: "Documentos", icone: "documentos" }
+      );
+    }
   }
 
   const rodape = (

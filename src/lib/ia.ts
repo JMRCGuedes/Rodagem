@@ -120,13 +120,32 @@ async function chamarOpenAI(modelo: string, chave: string, sistema: string, text
   return j.choices?.[0]?.message?.content ?? "";
 }
 
-export async function extrairOferta(texto: string, imagem: Imagem | undefined, hoje: string): Promise<OfertaExtraida> {
+async function pedirJson(sistema: string, texto: string, imagem?: Imagem): Promise<unknown> {
   const fornecedor = process.env.IA_FORNECEDOR ?? "";
   const chave = process.env.IA_CHAVE ?? "";
   if (!iaConfigurada()) throw new Error("A IA não está configurada.");
   const modelo = process.env.IA_MODELO || MODELOS_PADRAO[fornecedor]!;
-  const sistema = instrucoes(hoje);
   const chamar = fornecedor === "anthropic" ? chamarAnthropic : fornecedor === "gemini" ? chamarGemini : chamarOpenAI;
-  const resposta = await chamar(modelo, chave, sistema, texto.slice(0, 6000), imagem);
-  return ofertaExtraidaSchema.parse(primeiroJson(resposta));
+  return primeiroJson(await chamar(modelo, chave, sistema, texto.slice(0, 6000), imagem));
+}
+
+export async function extrairOferta(texto: string, imagem: Imagem | undefined, hoje: string): Promise<OfertaExtraida> {
+  return ofertaExtraidaSchema.parse(await pedirJson(instrucoes(hoje), texto, imagem));
+}
+
+export const taloExtraidoSchema = z.object({
+  litros: z.number().positive().nullable().catch(null),
+  total: z.number().positive().nullable().catch(null),
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().catch(null),
+  posto: z.string().nullable().catch(null),
+  produto: z.enum(["gasoleo", "adblue"]).catch("gasoleo"),
+});
+export type TaloExtraido = z.infer<typeof taloExtraidoSchema>;
+
+/** Lê a foto de um talão de combustível (litros, total pago, data, posto). */
+export async function extrairTalao(imagem: Imagem, hoje: string): Promise<TaloExtraido> {
+  const sistema = `Recebes a foto de um talão de abastecimento de um camião (Portugal, Espanha, França…). Hoje é ${hoje}.
+Responde APENAS com um objeto JSON com: litros (número), total (número, total pago em euros com IVA), data ("AAAA-MM-DD"),
+posto (marca e localidade, ex.: "Repsol · Irún"), produto ("gasoleo" ou "adblue"). Usa null para o que não conseguires ler. Nunca inventes.`;
+  return taloExtraidoSchema.parse(await pedirJson(sistema, "Lê este talão.", imagem));
 }

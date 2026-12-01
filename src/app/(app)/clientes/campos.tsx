@@ -24,6 +24,10 @@ export function CamposCliente({ c }: { c?: Cliente }) {
         <input name="email" type="email" defaultValue={c?.email ?? ""} />
       </label>
       <label>
+        Prazo de pagamento (dias)
+        <input name="prazo_pagamento_dias" type="number" min={0} max={365} defaultValue={c?.prazo_pagamento_dias ?? 90} />
+      </label>
+      <label>
         Morada
         <input name="morada" defaultValue={c?.morada ?? ""} />
       </label>

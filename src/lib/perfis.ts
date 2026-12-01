@@ -39,6 +39,11 @@ export function eGerente(u: Utilizador) {
   return temPerfil(u, "gerente");
 }
 
+/** Valores financeiros (custos, margens, faturas): só gerente e administrativo. */
+export function podeVerFinanceiro(u: Utilizador) {
+  return temPerfil(u, "gerente", "administrativo");
+}
+
 /** Página inicial de cada utilizador, conforme os perfis. */
 export function paginaInicial(u: Utilizador) {
   if (eEscritorio(u)) return "/painel";

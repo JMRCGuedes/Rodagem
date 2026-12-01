@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { requireEscritorio } from "@/lib/auth";
 import { listarAlertas } from "@/modules/alertas/queries";
+import { podeVerFinanceiro } from "@/lib/perfis";
 import { ListaAlertas } from "@/components/ListaAlertas";
 import { Topo } from "@/components/ui";
 
@@ -14,7 +15,7 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
   const u = await requireEscritorio();
   const { dias } = await searchParams;
   const horizonte = HORIZONTES.includes(Number(dias)) ? Number(dias) : 30;
-  const alertas = await listarAlertas(u.empresaId, horizonte);
+  const alertas = await listarAlertas(u.empresaId, horizonte, { incluirFaturas: podeVerFinanceiro(u) });
   const expirados = alertas.filter((a) => a.gravidade === "expirado");
   const restantes = alertas.filter((a) => a.gravidade !== "expirado");
 
@@ -22,7 +23,7 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
     <>
       <Topo
         titulo="Alertas"
-        subtitulo={`Documentos e descargas do tacógrafo a vencer nos próximos ${horizonte} dias.`}
+        subtitulo={`Documentos, descargas do tacógrafo${podeVerFinanceiro(u) ? " e faturas" : ""} a vencer nos próximos ${horizonte} dias.`}
       />
       <nav className="filtros" aria-label="Horizonte">
         {HORIZONTES.map((h) => (

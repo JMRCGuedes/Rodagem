@@ -6,6 +6,7 @@ import { servicosDoMotorista } from "@/modules/servicos/queries";
 import { referencia } from "@/modules/servicos/estados";
 import { CartaoServicoMotorista } from "@/components/motorista/CartaoServico";
 import { EstadoTag, Topo } from "@/components/ui";
+import { AvisoNovos } from "@/components/motorista/AvisoNovos";
 
 export const metadata: Metadata = { title: "Hoje" };
 
@@ -23,6 +24,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ e
   const atual = ativos[0];
   const seguintes = ativos.slice(1);
   const feitos = servicos.filter((s) => s.estado === "entregue");
+  const porVer = ativos.filter((s) => !s.visto_motorista_em).length;
 
   return (
     <div className="motorista">
@@ -33,6 +35,8 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ e
           Entrega de {referencia(Number(entregue))} registada. Obrigado!
         </p>
       )}
+
+      {porVer > 0 && <AvisoNovos n={porVer} />}
 
       {atual ? (
         <CartaoServicoMotorista s={atual} />
