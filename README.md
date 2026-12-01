@@ -70,15 +70,16 @@ O plano gratuito do Gemini serve para testes, mas a Google usa esses dados para 
 
 Distâncias: geocodificação com o Nominatim (OpenStreetMap), com cache na tabela `locais`; os km são uma estimativa (linha reta × 1,25).
 
-### Plano gratuito: o que ter em conta
+### Serviço web no plano gratuito: o que ter em conta
+
+A base de dados já está num plano pago (sem expiração).
 
 - O serviço adormece após 15 minutos sem uso e demora cerca de um minuto a acordar.
-- A base de dados gratuita **expira 30 dias após a criação**. Antes de meter dados reais, passa-a para um plano pago.
 - Não há Cron Jobs gratuitos: o resumo diário corre pelo GitHub Actions (`.github/workflows/alertas.yml`). Configura os segredos `RODAGEM_URL` e `CRON_SECRET` no repositório.
 
 ### Passar ao plano pago
 
-1. Base de dados → plano pago (protege os dados).
+1. ~~Base de dados → plano pago~~ (feito em dezembro de 2026).
 2. Web Service → `starter` (deixa de adormecer).
 3. Criar um Cron Job no Render que faça `POST /api/cron/alertas` com `Authorization: Bearer $CRON_SECRET`, e desativar o workflow do GitHub.
 

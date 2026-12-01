@@ -1,6 +1,7 @@
-# Infraestrutura do Rodagem no Render (região UE, plano gratuito).
-# Para passar ao pago: plan: starter no serviço, basic_256mb na base de dados,
-# e acrescentar um Cron Job que chame /api/cron/alertas.
+# Infraestrutura do Rodagem no Render (região UE).
+# Base de dados paga (sem data de expiração); serviço web ainda no plano gratuito.
+# Para o serviço deixar de adormecer: plan: starter, e trocar o workflow de alertas
+# do GitHub Actions por um Cron Job que chame /api/cron/alertas.
 services:
   - type: web
     name: rodagem
@@ -28,5 +29,6 @@ services:
 databases:
   - name: rodagem-db
     region: frankfurt
-    plan: free
+    plan: 0.1c-256mb
+    diskSizeGB: 1
     postgresMajorVersion: "18"
