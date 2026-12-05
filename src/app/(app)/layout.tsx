@@ -61,6 +61,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         titulo: "Empresa",
         itens: [
           { href: "/empresa", label: "Empresa e documentos" },
+          { href: "/arquivo", label: "Arquivo (OneDrive)" },
           ...(eGerente(u) ? [{ href: "/utilizadores", label: "Utilizadores" }] : []),
         ],
       }

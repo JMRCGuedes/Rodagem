@@ -25,6 +25,15 @@ services:
         sync: false
       - key: ALERT_EMAIL_FROM
         sync: false
+      - key: APP_URL
+        value: https://rodagem.onrender.com
+      # OneDrive (Arquivo): registo da aplicação em entra.microsoft.com
+      - key: MS_CLIENT_ID
+        sync: false
+      - key: MS_CLIENT_SECRET
+        sync: false
+      - key: CHAVE_CIFRA
+        generateValue: true
 
 databases:
   - name: rodagem-db

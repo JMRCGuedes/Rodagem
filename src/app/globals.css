@@ -535,3 +535,26 @@ tr.selecionada td { background: var(--accent-soft); }
 .servico-mini.novo { border-color: var(--accent); background: var(--accent-bg, #eef3ff); }
 .aviso-novo { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; text-align: left; }
 .fin-aviso .btn-primario { color: #fff; border-color: transparent; }
+
+/* Arquivo (OneDrive) */
+.od-lista { list-style: none; margin: 0; padding: 0; }
+.od-lista li + li { border-top: 1px solid var(--line); }
+.od-item { display: flex; align-items: center; gap: 12px; padding: 10px 4px; color: inherit; text-decoration: none; min-height: 52px; }
+a.od-item:hover, .od-abrir:hover strong { color: var(--accent); }
+.od-abrir { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.od-inativo { opacity: .55; }
+.od-icone { flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; font-size: 10px; font-weight: 800; letter-spacing: .02em; background: #eef0f4; color: #5b6475; }
+.od-pasta { background: #fff4d6; color: #e0a312; }
+.od-pdf { background: #fde8e8; color: #c62828; }
+.od-img { background: #e6f4ea; color: #2e7d32; }
+.od-doc { background: #e3edfd; color: #1f5bd6; }
+.od-xls { background: #e3f5ec; color: #1b7f4b; }
+.od-ppt { background: #fdeee3; color: #c55a11; }
+.od-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.od-texto strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-migalhas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+.od-migalhas a { color: var(--accent); }
+.od-pesquisa { display: flex; gap: 8px; margin-bottom: 12px; }
+.od-pesquisa input { flex: 1; }
+.od-passos { margin: 8px 0 0 18px; display: grid; gap: 6px; }
+.od-passos code { font-size: 12px; background: #f1f3f7; padding: 1px 5px; border-radius: 5px; word-break: break-all; }
