@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { query, queryOne } from "./db";
 import {
   eEscritorio,
+  podeVerArquivo,
   eGerente,
   paginaInicial,
   podeVerFinanceiro,
@@ -109,6 +110,12 @@ export async function requireUtilizador(): Promise<Utilizador> {
 export async function requireEscritorio(): Promise<Utilizador> {
   const u = await requireUtilizador();
   if (!eEscritorio(u)) redirect(paginaInicial(u));
+  return u;
+}
+
+export async function requireArquivo(): Promise<Utilizador> {
+  const u = await requireUtilizador();
+  if (!podeVerArquivo(u)) redirect(paginaInicial(u));
   return u;
 }
 

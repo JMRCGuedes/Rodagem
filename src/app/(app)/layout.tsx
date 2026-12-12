@@ -75,6 +75,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } else if (podeVerFrota(u)) {
     secoes.push({ itens: [{ href: "/frota", label: "Frota" }] });
   }
+  if (!eEscritorio(u) && temPerfil(u, "contabilista")) {
+    secoes.push({ itens: [{ href: "/arquivo", label: "Arquivo" }] });
+  }
   if (temPerfil(u, "motorista") && u.motoristaId) {
     // Serviços novos ou alterados que o motorista ainda não confirmou ter visto (#15).
     const porVer = (

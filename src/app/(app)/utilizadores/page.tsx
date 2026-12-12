@@ -120,6 +120,9 @@ export default async function Utilizadores() {
                   </label>
                 ))}
               </div>
+              <p className="small muted" style={{ marginTop: 6 }}>
+                Contabilista: só vê o Arquivo (a pasta do OneDrive partilhada), sem acesso a cargas, serviços ou valores.
+              </p>
             </fieldset>
           </div>
         </ActionForm>

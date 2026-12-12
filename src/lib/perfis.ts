@@ -1,4 +1,4 @@
-export const PERFIS = ["gerente", "trafego", "administrativo", "motorista", "oficina"] as const;
+export const PERFIS = ["gerente", "trafego", "administrativo", "motorista", "oficina", "contabilista"] as const;
 export type Perfil = (typeof PERFIS)[number];
 
 export const PERFIL_LABEL: Record<Perfil, string> = {
@@ -7,6 +7,7 @@ export const PERFIL_LABEL: Record<Perfil, string> = {
   administrativo: "Administrativo",
   motorista: "Motorista",
   oficina: "Oficina",
+  contabilista: "Contabilista",
 };
 
 export type Utilizador = {
@@ -44,10 +45,16 @@ export function podeVerFinanceiro(u: Utilizador) {
   return temPerfil(u, "gerente", "administrativo");
 }
 
+/** Arquivo (OneDrive): o escritório e a contabilista, que só vê esta página. */
+export function podeVerArquivo(u: Utilizador) {
+  return eEscritorio(u) || temPerfil(u, "contabilista");
+}
+
 /** Página inicial de cada utilizador, conforme os perfis. */
 export function paginaInicial(u: Utilizador) {
   if (eEscritorio(u)) return "/painel";
   if (temPerfil(u, "motorista")) return "/motorista";
   if (temPerfil(u, "oficina")) return "/frota";
+  if (temPerfil(u, "contabilista")) return "/arquivo";
   return "/sem-acesso";
 }

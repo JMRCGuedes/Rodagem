@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { requireEscritorio } from "@/lib/auth";
+import { requireArquivo } from "@/lib/auth";
 import { eGerente } from "@/lib/perfis";
 import { caminhoDe, ErroOneDrive, itemPartilhado, listarPasta, obterLigacao, pesquisarPartilhado, type Item } from "@/modules/onedrive/graph";
 import { ListaItens } from "@/components/onedrive/ListaItens";
@@ -16,7 +16,7 @@ function relativo(caminho: string, raiz: string) {
 
 /** Arquivo: a pasta do OneDrive da empresa, aberta a todo o escritório sem precisar da conta Microsoft. */
 export default async function Arquivo({ searchParams }: { searchParams: Promise<{ pasta?: string; q?: string }> }) {
-  const u = await requireEscritorio();
+  const u = await requireArquivo();
   const sp = await searchParams;
   const l = await obterLigacao(u.empresaId);
   const gerente = eGerente(u);

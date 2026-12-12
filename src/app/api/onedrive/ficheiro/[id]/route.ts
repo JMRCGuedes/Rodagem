@@ -1,5 +1,5 @@
 import { getUtilizador } from "@/lib/auth";
-import { eEscritorio } from "@/lib/perfis";
+import { podeVerArquivo } from "@/lib/perfis";
 import { ErroOneDrive, itemPartilhado, obterLigacao, urlDescarga } from "@/modules/onedrive/graph";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const u = await getUtilizador();
   if (!u) return new Response("Sem sessão", { status: 401 });
-  if (!eEscritorio(u)) return new Response("Não encontrado", { status: 404 });
+  if (!podeVerArquivo(u)) return new Response("Não encontrado", { status: 404 });
   const l = await obterLigacao(u.empresaId);
   if (!l) return new Response("O OneDrive não está ligado.", { status: 404 });
 
